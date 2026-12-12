@@ -6,7 +6,13 @@
 
 SmoothFlow 是一个为 Windows 有刻度鼠标滚轮设计的托盘工具。轻拨一格，页面会逐渐起步、减速并停下；连续拨动时，可以用加速上限控制翻阅长页面的速度。
 
-**[下载 SmoothFlow 0.5.0 Windows x64 便携版](https://github.com/cmshmvp/SmoothFlow/releases/download/v0.5.0/SmoothFlow-0.5.0-win-x64.zip)** · [所有版本](https://github.com/cmshmvp/SmoothFlow/releases)
+**[下载 SmoothFlow 0.6.0 Windows x64 便携版](https://github.com/cmshmvp/SmoothFlow/releases/download/v0.6.0/SmoothFlow-0.6.0-win-x64.zip)** · [所有版本](https://github.com/cmshmvp/SmoothFlow/releases)
+
+## 高刷新率屏幕上的滚动
+
+新版默认开启 **适配屏幕刷新率**。SmoothFlow 会根据鼠标所在屏幕的刷新率安排滚轮更新。例如，在 180 Hz 屏幕上，滚动期间每秒调度 360 次。右键托盘图标，取消勾选 **适配屏幕刷新率**，即可切回固定 240 Hz 调度进行对比。
+
+同时开启 **细步进** 和 **动画缓动** 时，连续向同一方向拨轮的动作会更均匀地衔接。升级时请从托盘退出 SmoothFlow，再将新版解压到原目录。已有设置和应用配置保存在 `settings.xml` 中。
 
 ## 界面语言
 

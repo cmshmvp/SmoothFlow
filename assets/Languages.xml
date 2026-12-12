@@ -51,6 +51,7 @@
     <General>General</General>
     <Motion>Scrolling</Motion>
     <Remove>Remove</Remove>
+    <DisplayRate>Match display refresh rate</DisplayRate>
   </language>
   <language id="zh-Hans" native="简体中文">
     <AutoStart>登录时启动</AutoStart>
@@ -103,6 +104,7 @@
     <General>常规设置</General>
     <Motion>滚动手感</Motion>
     <Remove>移除</Remove>
+    <DisplayRate>适配屏幕刷新率</DisplayRate>
   </language>
   <language id="zh-Hant" native="繁體中文">
     <AutoStart>登入時啟動</AutoStart>
@@ -155,6 +157,7 @@
     <General>一般設定</General>
     <Motion>捲動手感</Motion>
     <Remove>移除</Remove>
+    <DisplayRate>配合螢幕更新率</DisplayRate>
   </language>
   <language id="ja" native="日本語">
     <AutoStart>ログイン時に起動</AutoStart>
@@ -207,6 +210,7 @@
     <General>一般設定</General>
     <Motion>スクロール</Motion>
     <Remove>削除</Remove>
+    <DisplayRate>画面のリフレッシュレートに合わせる</DisplayRate>
   </language>
   <language id="ko" native="한국어">
     <AutoStart>로그인 시 시작</AutoStart>
@@ -259,6 +263,7 @@
     <General>일반 설정</General>
     <Motion>스크롤</Motion>
     <Remove>삭제</Remove>
+    <DisplayRate>화면 주사율에 맞추기</DisplayRate>
   </language>
   <language id="es" native="Español">
     <AutoStart>Iniciar al iniciar sesión</AutoStart>
@@ -311,6 +316,7 @@
     <General>General</General>
     <Motion>Desplazamiento</Motion>
     <Remove>Quitar</Remove>
+    <DisplayRate>Adaptar a la frecuencia de la pantalla</DisplayRate>
   </language>
   <language id="fr" native="Français">
     <AutoStart>Démarrer à la connexion</AutoStart>
@@ -363,6 +369,7 @@
     <General>Général</General>
     <Motion>Défilement</Motion>
     <Remove>Retirer</Remove>
+    <DisplayRate>Adapter à la fréquence de l’écran</DisplayRate>
   </language>
   <language id="de" native="Deutsch">
     <AutoStart>Bei Anmeldung starten</AutoStart>
@@ -415,6 +422,7 @@
     <General>Allgemein</General>
     <Motion>Scrollverhalten</Motion>
     <Remove>Entfernen</Remove>
+    <DisplayRate>An Bildwiederholrate anpassen</DisplayRate>
   </language>
   <language id="pt" native="Português">
     <AutoStart>Iniciar com a sessão</AutoStart>
@@ -467,6 +475,7 @@
     <General>Geral</General>
     <Motion>Rolagem</Motion>
     <Remove>Remover</Remove>
+    <DisplayRate>Ajustar à taxa de atualização da tela</DisplayRate>
   </language>
   <language id="it" native="Italiano">
     <AutoStart>Avvia all’accesso</AutoStart>
@@ -519,6 +528,7 @@
     <General>Generali</General>
     <Motion>Scorrimento</Motion>
     <Remove>Rimuovi</Remove>
+    <DisplayRate>Adatta alla frequenza dello schermo</DisplayRate>
   </language>
   <language id="ru" native="Русский">
     <AutoStart>Запуск при входе</AutoStart>
@@ -571,5 +581,6 @@
     <General>Основные</General>
     <Motion>Прокрутка</Motion>
     <Remove>Удалить</Remove>
+    <DisplayRate>Учитывать частоту обновления экрана</DisplayRate>
   </language>
 </languages>

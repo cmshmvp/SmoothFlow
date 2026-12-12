@@ -25,7 +25,17 @@ internal static class Tests {
      ideal[0]+=impulse*(1-Math.Pow(1-t,5)*(1+5*t));
      double u=Math.Max(0,(t-.4)/.6);
      double shifted=t-.8*u*u*(1-u)*(1-u);
-     ideal[1]+=impulse*(1-Math.Pow(1-shifted,5)*(1+5*shifted));
+     if(i==0)ideal[1]+=impulse*(1-Math.Pow(1-shifted,5)*(1+5*shifted));
+     else {
+      // Independent numerical average for a 50 ms repeated-notch interval.
+      double sum=0;
+      for(int j=0;j<512;j++){
+       double phase=(now-start-(j+0.5)*50/512)/(options.Duration-50);
+       phase=Math.Max(0,Math.Min(1,phase));
+       sum+=1-Math.Pow(1-phase,5)*(1+5*phase);
+      }
+      ideal[1]+=impulse*sum/512;
+     }
     }
     for(int mode=0;mode<2;mode++){
      Motion m=modes[mode];
@@ -61,6 +71,27 @@ internal static class Tests {
   Check(!fine.Active&&fine.Step(false,5200)==0,"cancel clears pending travel");
   Check(FramePacer.FollowingDeadline(8,19,4)==20 && FramePacer.FollowingDeadline(8,12,4)==16,
         "missed ticks advance to next deadline on original grid");
+ }
+ static void CheckSteadyScrolling(){
+  foreach(int interval in new int[]{50,100,150}){
+   Motion m=new Motion();
+   ScrollOptions s=new ScrollOptions{Reverse=false};
+   int[] frames=new int[700];
+   int min=Int32.MaxValue,max=0,total=0;
+   for(int i=0;i<frames.Length;i++){
+    double t=i*1000.0/240;
+    if(i%(interval*240/1000)==0 && t<2000)m.Add(120,false,new IntPtr(1),t,s);
+    frames[i]=m.Step(false,t);
+    if(frames[i]<0)throw new Exception("repeated scroll reversed");
+    total+=frames[i];
+    if(t<650 || t>1800)continue;
+    int amount=frames[i]+frames[i-1]+frames[i-2]+frames[i-3];
+    min=Math.Min(min,amount);max=Math.Max(max,amount);
+   }
+   int count=(int)Math.Ceiling(2000.0/interval);
+   double expected=120+(count-1)*120*(1+(s.AccelerationMax-1)*(1-interval/180.0));
+   Check(max-min<=1 && Math.Abs(total-expected)<=0.50001,"steady scroll and conserved travel at "+interval+" ms");
+  }
  }
  static void CheckTail(int duration,double formerLast){
   ScrollOptions options=new ScrollOptions{Duration=duration,Reverse=false};
@@ -105,6 +136,14 @@ internal static class Tests {
   for(int i=0;i<cultures.Length;i++)
    Check(UiText.Resolve(CultureInfo.GetCultureInfo(cultures[i]))==expected[i],"UI language fallback for "+cultures[i]);
   CheckFineSteps();
+  CheckSteadyScrolling();
+  Check(DisplayTiming.OutputRate(0)==240 && DisplayTiming.OutputRate(1)==240,"unknown display uses existing scheduler");
+  foreach(int hz in new int[]{60,75,90,120,144,165,180,240,360}){
+   int rate=DisplayTiming.OutputRate(hz);
+   Check(rate%hz==0 && rate>=180 && rate<=360,"integer cadence for "+hz+" Hz");
+  }
+  Check(DisplayTiming.OutputRate(180)==360,"two output ticks per 180 Hz display interval");
+  Check(new Settings{MatchDisplay=false}.Snapshot().MatchDisplay==false,"fixed pacing survives settings snapshot");
   CheckTail(380,287.5);
   CheckTail(430,325);
   int passed=log.FindAll(delegate(string line){return line.StartsWith("PASS ");}).Count;

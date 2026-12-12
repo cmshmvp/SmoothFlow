@@ -10,6 +10,7 @@ internal sealed partial class MainForm {
     readonly List<string> languageIds=new List<string>{"auto"};
     readonly Label languageLabel=new Label();
     readonly Button add=new Button(), help=new Button(), reset=new Button();
+    readonly ToolStripMenuItem matchDisplay=new ToolStripMenuItem();
     readonly ToolStripMenuItem fineSteps=new ToolStripMenuItem();
     static readonly Color ink=Color.FromArgb(31,54,52);
     static readonly Color railColor=Color.FromArgb(24,58,54);
@@ -162,7 +163,8 @@ internal sealed partial class MainForm {
         add.AccessibleName=UiText.Get("AddApp");remove.AccessibleName=UiText.Get("RemoveApp");
         var items=tray.ContextMenuStrip.Items;
         fineSteps.Text=UiText.Get("Fine");
-        items[1].Text=UiText.Get("Open");items[2].Text=UiText.Get("Toggle");items[3].Text=UiText.Get("Quit");
+        matchDisplay.Text=UiText.Get("DisplayRate");
+        items[2].Text=UiText.Get("Open");items[3].Text=UiText.Get("Toggle");items[4].Text=UiText.Get("Quit");
         ReloadProfiles(Math.Max(0,profiles.SelectedIndex));
         RefreshStatus();
     }

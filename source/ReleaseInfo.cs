@@ -8,6 +8,6 @@ using System.Reflection;
 
 namespace SmoothFlow {
     internal static class ReleaseInfo {
-        internal const string Version = "0.5.0";
+        internal const string Version = "0.6.0";
     }
 }

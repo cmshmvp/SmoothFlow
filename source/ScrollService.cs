@@ -6,7 +6,7 @@ using System.Windows.Forms;
 
 namespace SmoothFlow {
 internal sealed class ScrollService : IDisposable {
-    sealed class Policy { internal IntPtr Root; internal bool Allowed; internal string Name; internal Settings Configuration; internal ScrollOptions Options; }
+    sealed class Policy { internal IntPtr Root; internal uint ProcessId; internal bool Allowed; internal string Name; internal Settings Configuration; internal ScrollOptions Options; }
     readonly object gate = new object();
     readonly Motion motion;
     readonly AutoResetEvent wake = new AutoResetEvent(false);
@@ -14,6 +14,10 @@ internal sealed class ScrollService : IDisposable {
     readonly AutoResetEvent policyWake = new AutoResetEvent(false);
     readonly Thread hookThread, worker, policyWorker;
     readonly Stopwatch clock = Stopwatch.StartNew();
+    readonly DisplayTiming display = new DisplayTiming();
+    volatile int outputRate=240;
+    long nextMoveCheck;
+    long policyExpires;
     readonly Native.HookProc callback;
     volatile Settings settings;
     volatile Policy policy = new Policy {Name=UiText.Get("Waiting")};
@@ -74,15 +78,23 @@ internal sealed class ScrollService : IDisposable {
     IntPtr OnMouse(int code, IntPtr message, IntPtr data) {
         try {
             if(code>=0 && enabled) {
-                int msg=message.ToInt32(); Native.MouseHook m=(Native.MouseHook)Marshal.PtrToStructure(data,typeof(Native.MouseHook));
+                int msg=message.ToInt32();
+                if(msg==0x200) {
+                    // Coalesce movement notifications without unpacking high-rate mouse data.
+                    long now=clock.ElapsedMilliseconds;
+                    if(now>=nextMoveCheck){nextMoveCheck=now+12;policyWake.Set();}
+                    return Native.CallNextHookEx(hook,code,message,data);
+                }
+                Native.MouseHook m=(Native.MouseHook)Marshal.PtrToStructure(data,typeof(Native.MouseHook));
                 // Own packets never re-enter smoothing. Other injected events pass through.
                 if(m.Extra==Native.Marker) return Native.CallNextHookEx(hook,code,message,data);
                 // Automated input is accepted only in our own test window.
-                if((m.Flags&1)!=0 && Native.GetAncestor(Native.WindowFromPoint(m.Point),2)!=DemoWindow) return Native.CallNextHookEx(hook,code,message,data);
+                if((m.Flags&1)!=0 && (DemoWindow==IntPtr.Zero || Native.GetAncestor(Native.WindowFromPoint(m.Point),2)!=DemoWindow)) return Native.CallNextHookEx(hook,code,message,data);
                 if(msg==0x201 || msg==0x204 || msg==0x207 || msg==0x20B) Cancel();
                 if(msg==Native.WM_WHEEL || msg==Native.WM_HWHEEL) {
                     int delta=(short)(m.Data>>16); Settings configuration=settings;
                     IntPtr leaf=Native.WindowFromPoint(m.Point), root=Native.GetAncestor(leaf,2); Policy p=policy;
+                    if(root!=p.Root)policyWake.Set();
                     ScrollOptions s=p.Options;
                     if(s==null || Native.Modifiers() || Native.Down(0x10) || delta==0 || delta%120!=0 || root!=p.Root || !Object.ReferenceEquals(configuration,p.Configuration) || !p.Allowed || (msg==Native.WM_HWHEEL && !s.Horizontal)) {Cancel(); return Native.CallNextHookEx(hook,code,message,data);}
                     bool accepted;
@@ -101,24 +113,36 @@ internal sealed class ScrollService : IDisposable {
         } catch(Exception ex) { faultDetail=ex.Message;fault="InputError"; enabled=false; Cancel(); }
         return Native.CallNextHookEx(hook,code,message,data);
     }
-    void RefreshPolicy() {
+    void RefreshPolicy(long now) {
         Settings configuration=settings;
-        IntPtr root=Native.RootAtCursor(); uint pid; Native.GetWindowThreadProcessId(root,out pid);
+        Native.Point cursor;
+        if(!Native.GetCursorPos(out cursor))return;
+        display.Update(cursor,now);
+        outputRate=DisplayTiming.OutputRate(display.Frequency);
+        IntPtr root=Native.GetAncestor(Native.WindowFromPoint(cursor),2);
+        Policy cached=policy;
+        uint pid;
+        Native.GetWindowThreadProcessId(root,out pid);
+        if(root==cached.Root && pid==cached.ProcessId && now<policyExpires &&
+           Object.ReferenceEquals(configuration,cached.Configuration))return;
+        // Reuse the process lookup only while both the window and its owner match.
+        policyExpires=now+3000;
         string name=UiText.Get("Unknown"); bool allowed=false;
         try {
             using(Process p=Process.GetProcessById((int)pid)) {
                 name=p.ProcessName; allowed=Native.CanInject(pid) && (pid==(uint)ownPid ? root==DemoWindow : configuration.Allows(name,false));
             }
-        } catch { }
-        policy=new Policy {Root=root,Allowed=allowed,Name=name+(allowed ? " · "+UiText.Get("Enabled") : " · "+UiText.Get("Original")),Configuration=configuration,Options=configuration.OptionsFor(name)};
+        } catch { policyExpires=now+150; }
+        policy=new Policy {Root=root,ProcessId=pid,Allowed=allowed,Name=name+(allowed ? " · "+UiText.Get("Enabled") : " · "+UiText.Get("Original")),Configuration=configuration,Options=configuration.OptionsFor(name)};
     }
     void PolicyLoop() {
-        int checks=0;
+        long nextEngineCheck=750;
         while(!closing) {
             try {
-                RefreshPolicy();
-                if(enabled && ++checks>=5) {
-                    checks=0;
+                long now=clock.ElapsedMilliseconds;
+                RefreshPolicy(now);
+                if(enabled && now>=nextEngineCheck) {
+                    nextEngineCheck=now+750;
                     foreach(string name in new string[]{"SmoothScroll","smoothscroll-app"}) {
                         Process[] other=Process.GetProcessesByName(name);bool present=other.Length>0;
                         foreach(Process p in other)p.Dispose();
@@ -143,7 +167,10 @@ internal sealed class ScrollService : IDisposable {
                     wake.WaitOne(100); continue;
                 }
                 if(!pacer.HighResolution && !timerResolution) timerResolution=Native.timeBeginPeriod(1)==0;
-                if(nextFrame==0)nextFrame=now;
+                if(nextFrame==0) {
+                    period=1000.0/(settings.MatchDisplay ? outputRate : 240);
+                    nextFrame=now;
+                }
                 if(now<nextFrame){pacer.WaitUntil(clock,nextFrame,wake);continue;}
                 IntPtr target,leaf,foreground; int ticket;
                 lock(gate) {target=motion.Target;leaf=leafTarget;foreground=foregroundTarget;ticket=generation;}

@@ -35,9 +35,19 @@ internal sealed partial class MainForm:Form {
   ContextMenuStrip menu=new ContextMenuStrip();
 
   fineSteps.CheckOnClick=true;fineSteps.Checked=settings.FineSteps;
-  menu.Opening+=delegate{fineSteps.Checked=settings.FineSteps;};
+  matchDisplay.CheckOnClick=true;
+  menu.Opening+=delegate{
+   fineSteps.Checked=settings.FineSteps;
+   matchDisplay.Checked=settings.MatchDisplay;
+  };
+  matchDisplay.Click+=delegate{
+   settings.MatchDisplay=matchDisplay.Checked;
+   service.Configure(settings);
+   Save();
+  };
   fineSteps.Click+=delegate{settings.FineSteps=fineSteps.Checked;service.Configure(settings);Save();};
   menu.Items.Add(fineSteps);
+  menu.Items.Add(matchDisplay);
   menu.Items.Add(UiText.Get("Open"),null,delegate{Show();WindowState=FormWindowState.Normal;Activate();});menu.Items.Add(UiText.Get("Toggle"),null,delegate{SetEnabled(!service.Enabled);});menu.Items.Add(UiText.Get("Quit"),null,delegate{exitRequested=true;Close();});tray.Icon=appIcon;tray.ContextMenuStrip=menu;tray.Visible=true;tray.DoubleClick+=delegate{Show();WindowState=FormWindowState.Normal;Activate();};
   Translate();
   language.SelectedIndexChanged+=delegate{

@@ -6,7 +6,13 @@ English · [Simplified Chinese](README.zh-CN.md)
 
 SmoothFlow is an open-source smooth scrolling utility for physical mouse wheels on Windows 10 and 11 (x64). It turns each wheel notch into a series of smaller scroll events so a page eases into motion and slows to a stop. You can tune the distance, duration, and acceleration for each application.
 
-**[Download SmoothFlow 0.5.0 for Windows x64](https://github.com/cmshmvp/SmoothFlow/releases/download/v0.5.0/SmoothFlow-0.5.0-win-x64.zip)** · [Release notes and checksums](https://github.com/cmshmvp/SmoothFlow/releases)
+**[Download SmoothFlow 0.6.0 for Windows x64](https://github.com/cmshmvp/SmoothFlow/releases/download/v0.6.0/SmoothFlow-0.6.0-win-x64.zip)** · [Release notes and checksums](https://github.com/cmshmvp/SmoothFlow/releases)
+
+## Smoother scrolling on high-refresh displays
+
+**Match display refresh rate** is on by default. SmoothFlow uses the refresh rate of the screen under the pointer to schedule wheel updates. On a 180 Hz screen, for example, it schedules 360 updates per second during scrolling. To compare with the previous fixed 240 Hz schedule, right-click the tray icon and clear **Match display refresh rate**.
+
+With **Fine steps** and **Animation easing** enabled, successive wheel notches in the same direction blend together for steadier scrolling. To upgrade, quit SmoothFlow from the tray and extract the ZIP into the existing folder. Your settings and application profiles are stored in `settings.xml`.
 
 ## Interface language
 
